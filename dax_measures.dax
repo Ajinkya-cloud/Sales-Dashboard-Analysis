@@ -1,0 +1,62 @@
+-- ============================================================================
+-- Sales Dashboard Analysis | DAX Measures
+-- ============================================================================
+-- Model Assumptions:
+--   Fact Table : 'Sales' (Order ID, Order Date, Customer ID, Sales, Profit, Quantity)
+--   Date Table : 'Date'  (Date column marked as Date Table, linked to 'Sales'[Order Date])
+-- ============================================================================
+
+
+-- 1. Core Sales & Profitability Measures
+-- ----------------------------------------------------------------------------
+
+Total Sales =
+SUM ( 'Sales'[Sales] )
+
+Total Profit =
+SUM ( 'Sales'[Profit] )
+
+Profit Margin % =
+DIVIDE ( [Total Profit], [Total Sales], 0 )
+
+
+-- 2. Order & Volume Measures
+-- ----------------------------------------------------------------------------
+
+Total Orders =
+DISTINCTCOUNT ( 'Sales'[Order ID] )
+
+Total Quantity Sold =
+SUM ( 'Sales'[Quantity] )
+
+Average Order Value =
+DIVIDE ( [Total Sales], [Total Orders], 0 )
+
+
+-- 3. Customer Measures
+-- ----------------------------------------------------------------------------
+
+Unique Customers =
+DISTINCTCOUNT ( 'Sales'[Customer ID] )
+
+
+-- 4. Time Intelligence (Year-over-Year) Measures
+-- ----------------------------------------------------------------------------
+
+Sales LY =
+CALCULATE (
+    [Total Sales],
+    SAMEPERIODLASTYEAR ( 'Date'[Date] )
+)
+
+Sales YoY Growth % =
+DIVIDE ( [Total Sales] - [Sales LY], [Sales LY], 0 )
+
+Profit LY =
+CALCULATE (
+    [Total Profit],
+    SAMEPERIODLASTYEAR ( 'Date'[Date] )
+)
+
+Profit YoY Growth % =
+DIVIDE ( [Total Profit] - [Profit LY], [Profit LY], 0 )
